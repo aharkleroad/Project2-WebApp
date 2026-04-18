@@ -53,6 +53,7 @@ const AccountSchema = new mongoose.Schema({
 AccountSchema.statics.toAPI = (doc) => ({
   username: doc.username,
   premiumMember: doc.premiumMember,
+  groups: doc.groups,
   _id: doc._id,
 });
 

@@ -27,7 +27,7 @@ const login = (req, res) => {
             return res.status(401).json({ error: 'Wrong username or password!' });
         }
         req.session.account = Account.toAPI(account);
-        return res.json({redirect: '/maker'});
+        return res.json({redirect: '/maps'});
     });
 };
 
@@ -51,7 +51,7 @@ const signup = async (req, res) => {
 
         req.session.account = Account.toAPI(newAccount);
 
-        return res.json({ redirect: '/maker' });
+        return res.json({ redirect: '/maps' });
     }
     catch (err) {
         console.log(err);

@@ -2,95 +2,218 @@ const helper = require('./helper.js');
 const React = require('react');
 const { useState, useEffect } = React;
 const { createRoot } = require('react-dom/client');
-const { Map } = require('react-map-gl/mapbox');
 
-const handleDomo = (e, onDomoAdded) => {
+import mapboxgl from '!mapbox-gl';
+
+const handlePointCreation = (e, onPointAdded) => {
     e.preventDefault();
     helper.hideError();
 
-    const name = e.target.querySelector('#domoName').value;
-    const age = e.target.querySelector('#domoAge').value;
+    const name = e.target.querySelector('#markerName').value;
+    const type = e.target.querySelector('#markerType').value;
+    // tags
+    const description = e.target.querySelector('#markerDesc').value;
+    let start = e.target.querySelector('#markerStart').value;
+    let end = e.target.querySelector('#markerEnd').value;
 
-    if (!name || !age) {
-        helper.handleError('All fields are required');
+    if (!name || !type) {
+        helper.handleError('Marker name and type are required');
         return false;
     }
 
-    helper.sendPost(e.target.action, { name, age }, onDomoAdded)
+    console.log(start);
+    if (!start) {
+        start = new Date();
+        start.setTime(Date.now());
+        console.log(start);
+    }
+    if (!end) {
+        end = new Date();
+        const twoWeeksInMS = 2 * 7 * 24 * 60 * 60 * 1000;
+        end.setTime(start.getTime() + twoWeeksInMS);
+    }
+
+    // helper.sendPost(e.target.action, { name, age }, onPointAdded)
     return false;
 };
 
-const DomoForm = (props) => {
+const MapPointForm = (props) => {
     return (
-        <form id="domoForm" name="domoForm" className="domoForm"
-            action="/maker" method="POST" onSubmit={(e) => handleDomo(e, props.triggerReload)}>
+        <form id="mapPointForm" name="mapPointForm" className="mapPointForm"
+            action="/maps" method="POST" onSubmit={(e) => handlePointCreation(e, props.triggerReload)}>
 
             <label htmlFor="name">Name: </label>
-            <input id="domoName" type="text" name="name" placeholder="Domo Name" />
-            <label htmlFor="age">Age: </label>
-            <input id="domoAge" type="number" min="0" name="age" />
-            <input className="makeDomoSubmit" type="submit" value="Make Domo" />
+            <input id="markerName" type="text" name="name" placeholder="Marker Name" required />
+
+            <label htmlFor="type">Marker Type: </label>
+            <select id="markerType" name="type" required>
+                <option value="class">Class</option>
+                <option value="club">Club Meeting</option>
+                <option value="academic">Academic Event</option>
+                <option value="sports">Sports Event</option>
+                <option value="career">Career Event</option>
+                <option value="social">Social Event</option>
+                <option value="food">Food</option>
+                <option value="shopping">Shopping</option>
+                <option value="transport">Transportation</option>
+                <option value="closure">Closure</option>
+                <option value="hazard">Hazard</option>
+                <option value="other">Other</option>
+            </select>
+
+            <fieldset>
+                <legend>Marker Tags: </legend>
+
+                <label for="access">Accessibility</label>
+                <input id="access" type="checkbox" name="access" />
+
+                <label for="club">Club-Affiliated</label>
+                <input id="club" type="checkbox" name="club" />
+
+                <label for="greek">Greek Life</label>
+                <input id="greek" type="checkbox" name="greek" />
+
+                <label for="lgbt">LGBTQ+</label>
+                <input id="lgbt" type="checkbox" name="lgbt" />
+
+                <label for="disability">Disability</label>
+                <input id="disability" type="checkbox" name="disability" />
+
+                <label for="social">Social Cause</label>
+                <input id="social" type="checkbox" name="social" />
+
+                <label for="political">Political</label>
+                <input id="political" type="checkbox" name="political" />
+
+                <label for="environmental">Environmental</label>
+                <input id="environmental" type="checkbox" name="environmental" />
+
+                <label for="stuff">Free Stuff</label>
+                <input id="stuff" type="checkbox" name="stuff" />
+
+                <label for="fundraiser">Fundraiser</label>
+                <input id="fundraiser" type="checkbox" name="fundraiser" />
+
+                <label for="showcase">Showcase</label>
+                <input id="showcase" type="checkbox" name="showcase" />
+
+                <label for="conference">Conference</label>
+                <input id="conference" type="checkbox" name="conference" />
+
+                <label for="ntid">NTID</label>
+                <input id="ntid" type="checkbox" name="ntid" />
+
+                <label for="cad">College of Art and Design (CAD)</label>
+                <input id="cad" type="checkbox" name="cad" />
+
+                <label for="business">College of Business</label>
+                <input id="business" type="checkbox" name="business" />
+
+                <label for="gccis">College of Computing (GCCIS)</label>
+                <input id="gccis" type="checkbox" name="gccis" />
+
+                <label for="engineer">Kate Gleason College of Engineering</label>
+                <input id="engineer" type="checkbox" name="engineer" />
+
+                <label for="cet">College of Engineering Tech (CET)</label>
+                <input id="cet" type="checkbox" name="cet" />
+
+                <label for="health">College of Health Sciences</label>
+                <input id="health" type="checkbox" name="health" />
+
+                <label for="lib">College of Liberal Arts</label>
+                <input id="lib" type="checkbox" name="lib" />
+
+                <label for="sci">College of Science</label>
+                <input id="sci" type="checkbox" name="sci" />
+
+                <label for="sustain">Institute for Sustainability</label>
+                <input id="sustain" type="checkbox" name="sustain" />
+            </fieldset>
+
+            <label htmlFor="description">Description: </label>
+            <input id="markerDesc" type="text" name="desc" />
+
+            <label htmlFor="start">Start Date: </label>
+            <input id="markerStart" type="datetime-local" name="start" />
+
+            <label htmlFor="end">End Date: </label>
+            <input id="markerEnd" type="datetime-local" name="end" />
+
+            <input className="makeMapPoint" type="submit" value="Create Map Marker" />
         </form>
     );
 };
 
-const DomoList = (props) => {
-    const [domos, setDomos] = useState(props.domos);
+const GroupList = (props) => {
+    const [groups, setGroups] = useState(props.groups);
 
     // review useEffect
     useEffect(() => {
-        const loadDomosFromServer = async () => {
-            const response = await fetch('/getDomos');
+        const loadGroupsFromServer = async () => {
+            const response = await fetch('/getGroups');
             const data = await response.json();
-            setDomos(data.domos);
+            setGroups(data.groups);
         };
 
-        loadDomosFromServer();
-    }, [props.reloadDomos]);
+        loadGroupsFromServer();
+    }, [props.reloadGroups]);
 
-    if (domos.length === 0) {
+    const groupSelect = groups.map(group => {
         return (
-            <div className="domoList">
-                <h3 className="emptyDomo">No Domos Yet!</h3>
-            </div>
-        );
-    }
-
-    const domoNodes = domos.map(domo => {
-        return (
-            <div key={domo.id} className="domo">
-                <img src="/assets/img/domoface.jpeg" alt="domo face" className="domoFace" />
-                <h3 className="domoName">Name: {domo.name}</h3>
-                <h3 className="domoAge">Age: {domo.age}</h3>
+            <div key={group.id} className="group">
+                <h3 className="groupName">{group.name}</h3>
             </div>
         );
     });
 
     return (
-        <div className="domoList">{domoNodes}</div>
+        <div>
+            <div className="mapTitle">Groups:</div>
+            <div className="groupsList">{groupSelect}</div>
+            <div id="addGroup">Create Group +</div>
+        </div>
     );
 };
 
 const App = () => {
-    const [reloadDomos, setReloadDomos] = useState(false);
+    const [reloadMarkers, setReloadMarkers] = useState(false);
 
     return (
-        <Map
-            mapboxAccessToken="pk.eyJ1IjoiYXJoNDgxMSIsImEiOiJjbW8zYTVwMjAxMmF0MnJvbjI5NHNrNjlmIn0.BkWfCLcTcE3J5APgH7GRYA"
-            initialViewState={{
-                longitude: -77.674949,
-                latitude: 43.084412,
-                zoom: 14
-            }}
-            style={{ width: 800, height: 600 }}
-            mapStyle="mapbox://styles/mapbox/streets-v9"
-        />
+        <>
+            <section id="mapControls">
+                <div className="mapTitle">Public</div>
+                <div className="mapTitle">Private</div>
+                <GroupList groups={[]} reloadGroups={false} />
+            </section>
+        </>
     );
 };
 
 const init = () => {
     const root = createRoot(document.getElementById('app'));
-    root.render(<App />);
+    let mapPos;
+    let longAndLat;
+
+    mapboxgl.accessToken = 'pk.eyJ1IjoiYXJoNDgxMSIsImEiOiJjbWh0eDhyOHgxeDJyMm1xNmZpNHpzc2NkIn0.RDzFssnoWO4bnwH9qMjofQ';
+    const map = new mapboxgl.Map({
+        container: 'map', // container id
+        // Choose from Mapbox's core styles, or make your own style with Mapbox Studio
+        style: 'mapbox://styles/mapbox/standard',
+        center: [-77.674949, 43.084412], // starting position
+        zoom: 14 // starting zoom
+    });
+
+    map.on('mousemove', (e) => {
+        mapPos = (e.point);
+        longAndLat = (e.lngLat.wrap());
+    });
+
+    map.on('click', (mapPos, longAndLat) => {
+        root.render(<MapPointForm/>);
+    })
+
+     root.render(<App />);
 }
 
 window.onload = init;

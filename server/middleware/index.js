@@ -11,7 +11,7 @@ const requiresLogin = (req, res, next) => {
 // otherwise calls the next function to fulfill their request
 const requiresLogout = (req, res, next) => {
     if (req.session.account){
-        return res.redirect('/maker');
+        return res.redirect('/maps');
     }
     return next();
 }
