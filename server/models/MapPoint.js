@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const _ = require('underscore');
 
-const setString = (name) => _.escape(string).trim();
+const setString = (string) => _.escape(string).trim();
 
 const MapPointSchema = new mongoose.Schema({
     name: {
@@ -27,6 +27,10 @@ const MapPointSchema = new mongoose.Schema({
         type: Object,
         required: true,
     },
+    location: {
+        type: Object,
+        required: true,
+    },
     owner: {
         type: mongoose.Schema.ObjectId,
         required: true,
@@ -38,7 +42,6 @@ const MapPointSchema = new mongoose.Schema({
     },
     startDate: {
         type: Date,
-        default: Date.now,
     },
     endDate: {
         type: Date,

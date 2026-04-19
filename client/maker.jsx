@@ -5,14 +5,25 @@ const { createRoot } = require('react-dom/client');
 
 import mapboxgl from '!mapbox-gl';
 
+let mapPos;
+let longAndLat;
+let mapPosClick;
+let longAndLatClick;
+
 const handlePointCreation = (e, onPointAdded) => {
     e.preventDefault();
     helper.hideError();
 
     const name = e.target.querySelector('#markerName').value;
+    console.log(name);
     const type = e.target.querySelector('#markerType').value;
-    // tags
+    // Source - https://stackoverflow.com/a/31113246
+    // Posted by PhilT
+    // Retrieved 2026-04-18, License - CC BY-SA 3.0
+    const tags = document.querySelectorAll('[name=tags]:checked');
     const description = e.target.querySelector('#markerDesc').value;
+    const location = longAndLat;
+    const privacy = "public";
     let start = e.target.querySelector('#markerStart').value;
     let end = e.target.querySelector('#markerEnd').value;
 
@@ -21,19 +32,18 @@ const handlePointCreation = (e, onPointAdded) => {
         return false;
     }
 
-    console.log(start);
     if (!start) {
-        start = new Date();
-        start.setTime(Date.now());
-        console.log(start);
+        start = Date.now();
     }
     if (!end) {
         end = new Date();
         const twoWeeksInMS = 2 * 7 * 24 * 60 * 60 * 1000;
-        end.setTime(start.getTime() + twoWeeksInMS);
+        end.setTime(start.valueOf() + twoWeeksInMS);
     }
 
-    // helper.sendPost(e.target.action, { name, age }, onPointAdded)
+    console.log('about to send post');
+    helper.sendPost(e.target.action, { name, type, tags, description, location, start, end, privacy }, onPointAdded);
+    console.log('sent post');
     return false;
 };
 
@@ -65,70 +75,70 @@ const MapPointForm = (props) => {
                 <legend>Marker Tags: </legend>
 
                 <label for="access">Accessibility</label>
-                <input id="access" type="checkbox" name="access" />
+                <input id="access" type="checkbox" name="tags" />
 
                 <label for="club">Club-Affiliated</label>
-                <input id="club" type="checkbox" name="club" />
+                <input id="club" type="checkbox" name="tags" />
 
                 <label for="greek">Greek Life</label>
-                <input id="greek" type="checkbox" name="greek" />
+                <input id="greek" type="checkbox" name="tags" />
 
                 <label for="lgbt">LGBTQ+</label>
-                <input id="lgbt" type="checkbox" name="lgbt" />
+                <input id="lgbt" type="checkbox" name="tags" />
 
                 <label for="disability">Disability</label>
-                <input id="disability" type="checkbox" name="disability" />
+                <input id="disability" type="checkbox" name="tags" />
 
                 <label for="social">Social Cause</label>
-                <input id="social" type="checkbox" name="social" />
+                <input id="social" type="checkbox" name="tags" />
 
                 <label for="political">Political</label>
-                <input id="political" type="checkbox" name="political" />
+                <input id="political" type="checkbox" name="tags" />
 
                 <label for="environmental">Environmental</label>
-                <input id="environmental" type="checkbox" name="environmental" />
+                <input id="environmental" type="checkbox" name="tags" />
 
                 <label for="stuff">Free Stuff</label>
-                <input id="stuff" type="checkbox" name="stuff" />
+                <input id="stuff" type="checkbox" name="tags" />
 
                 <label for="fundraiser">Fundraiser</label>
-                <input id="fundraiser" type="checkbox" name="fundraiser" />
+                <input id="fundraiser" type="checkbox" name="tags" />
 
                 <label for="showcase">Showcase</label>
-                <input id="showcase" type="checkbox" name="showcase" />
+                <input id="showcase" type="checkbox" name="tags" />
 
                 <label for="conference">Conference</label>
-                <input id="conference" type="checkbox" name="conference" />
+                <input id="conference" type="checkbox" name="tags" />
 
                 <label for="ntid">NTID</label>
-                <input id="ntid" type="checkbox" name="ntid" />
+                <input id="ntid" type="checkbox" name="tags" />
 
                 <label for="cad">College of Art and Design (CAD)</label>
-                <input id="cad" type="checkbox" name="cad" />
+                <input id="cad" type="checkbox" name="tags" />
 
                 <label for="business">College of Business</label>
-                <input id="business" type="checkbox" name="business" />
+                <input id="business" type="checkbox" name="tags" />
 
                 <label for="gccis">College of Computing (GCCIS)</label>
-                <input id="gccis" type="checkbox" name="gccis" />
+                <input id="gccis" type="checkbox" name="tags" />
 
                 <label for="engineer">Kate Gleason College of Engineering</label>
-                <input id="engineer" type="checkbox" name="engineer" />
+                <input id="engineer" type="checkbox" name="tags" />
 
                 <label for="cet">College of Engineering Tech (CET)</label>
-                <input id="cet" type="checkbox" name="cet" />
+                <input id="cet" type="checkbox" name="tags" />
 
                 <label for="health">College of Health Sciences</label>
-                <input id="health" type="checkbox" name="health" />
+                <input id="health" type="checkbox" name="tags" />
 
                 <label for="lib">College of Liberal Arts</label>
-                <input id="lib" type="checkbox" name="lib" />
+                <input id="lib" type="checkbox" name="tags" />
 
                 <label for="sci">College of Science</label>
-                <input id="sci" type="checkbox" name="sci" />
+                <input id="sci" type="checkbox" name="tags" />
 
                 <label for="sustain">Institute for Sustainability</label>
-                <input id="sustain" type="checkbox" name="sustain" />
+                <input id="sustain" type="checkbox" name="tags" />
             </fieldset>
 
             <label htmlFor="description">Description: </label>
@@ -191,9 +201,8 @@ const App = () => {
 };
 
 const init = () => {
-    const root = createRoot(document.getElementById('app'));
-    let mapPos;
-    let longAndLat;
+    const rootGroups = createRoot(document.getElementById('app'));
+    const rootMapForm = createRoot(document.getElementById('mapForm'));
 
     mapboxgl.accessToken = 'pk.eyJ1IjoiYXJoNDgxMSIsImEiOiJjbWh0eDhyOHgxeDJyMm1xNmZpNHpzc2NkIn0.RDzFssnoWO4bnwH9qMjofQ';
     const map = new mapboxgl.Map({
@@ -209,11 +218,21 @@ const init = () => {
         longAndLat = (e.lngLat.wrap());
     });
 
-    map.on('click', (mapPos, longAndLat) => {
-        root.render(<MapPointForm/>);
+    map.on('click', () => {
+        document.getElementById('mapForm').classList.remove('hidden');
+        mapPosClick = mapPos;
+        longAndLatClick = longAndLat;
     })
 
-     root.render(<App />);
+    rootGroups.render(<App />);
+    rootMapForm.render(<MapPointForm triggerReload={(response) => {
+        document.getElementById('mapForm').classList.add('hidden');
+        console.log(response.location.lng);
+        new mapboxgl.Marker().setLngLat([response.location.lng, response.location.lat])
+            .setPopup(new mapboxgl.Popup().setHTML(`<h4>${response.name}</h4>`))
+            .addTo(map);
+        // setReloadMarkers(!reloadMarkers);
+    }} />);
 }
 
 window.onload = init;

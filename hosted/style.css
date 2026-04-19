@@ -6,6 +6,11 @@ html, body {
     overflow-x: hidden;
 }
 
+#map {
+    width: 600px;
+    height: 400px;
+}
+
 #logo {
     height: 40px;
     width: 40;

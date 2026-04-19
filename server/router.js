@@ -19,7 +19,7 @@ const router = (app) => {
     app.post('/settings', mid.requiresLogin, controllers.Account.changeAccountStatus);
 
     app.get('/maps', mid.requiresLogin, controllers.MapPoint.mapPage);
-    app.post('/maps', mid.requiresLogin, controllers.Domo.makeDomo);
+    app.post('/maps', mid.requiresLogin, controllers.MapPoint.makeMarker);
     
     app.get('/', mid.requiresSecure, mid.requiresLogout, controllers.Account.loginPage);
 };
