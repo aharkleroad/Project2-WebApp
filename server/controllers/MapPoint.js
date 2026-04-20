@@ -1,17 +1,19 @@
 const models = require('../models');
 const MapPoint = models.MapPoint;
 
+// renders the map page
 const mapPage = (req, res) => {
     return res.render('app');
 };
 
+// creates a marker schema and saves it to the database
 const makeMarker = async (req, res) => {
     console.log('in make marker');
     if (!req.body.name || !req.body.type){
         return res.status(400).json({error: 'Both name and age are required!'});
     }
 
-    markerData = {
+    const markerData = {
         name: req.body.name,
         description: req.body.description,
         type: req.body.type,

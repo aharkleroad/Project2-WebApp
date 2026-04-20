@@ -1,6 +1,7 @@
 const models = require('../models');
 const Group = models.Group;
 
+// gets the groups a user is in from the database
 const getGroups = async (req, res) => {
     try {
         const query = {owner: req.session.account._id};

@@ -10,6 +10,7 @@ let longAndLat;
 let mapPosClick;
 let longAndLatClick;
 
+// gets all necessary form data to create a map point/marker
 const handlePointCreation = (e, onPointAdded) => {
     e.preventDefault();
     helper.hideError();
@@ -47,6 +48,7 @@ const handlePointCreation = (e, onPointAdded) => {
     return false;
 };
 
+// contains the form that creates map markers
 const MapPointForm = (props) => {
     return (
         <form id="mapPointForm" name="mapPointForm" className="mapPointForm"
@@ -155,6 +157,7 @@ const MapPointForm = (props) => {
     );
 };
 
+// displays a user's current groups
 const GroupList = (props) => {
     const [groups, setGroups] = useState(props.groups);
 
@@ -186,6 +189,7 @@ const GroupList = (props) => {
     );
 };
 
+// adds the map list to the page
 const App = () => {
     const [reloadMarkers, setReloadMarkers] = useState(false);
 
@@ -204,7 +208,7 @@ const init = () => {
     const rootGroups = createRoot(document.getElementById('app'));
     const rootMapForm = createRoot(document.getElementById('mapForm'));
 
-    mapboxgl.accessToken = 'pk.eyJ1IjoiYXJoNDgxMSIsImEiOiJjbWh0eDhyOHgxeDJyMm1xNmZpNHpzc2NkIn0.RDzFssnoWO4bnwH9qMjofQ';
+    mapboxgl.accessToken = {MAPBOX_TOKEN};
     const map = new mapboxgl.Map({
         container: 'map', // container id
         // Choose from Mapbox's core styles, or make your own style with Mapbox Studio

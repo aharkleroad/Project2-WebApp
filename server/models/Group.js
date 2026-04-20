@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const _ = require('underscore');
 
-const setString = (name) => _.escape(string).trim();
+const setString = (string) => _.escape(string).trim();
 
 const GroupSchema = new mongoose.Schema({
     name: {
